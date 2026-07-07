@@ -1,0 +1,786 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>THE SYSTEM</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+  :root{
+    --bg0:#04070f; --bg1:#081427; --panel:rgba(10,22,44,.72);
+    --cyan:#38c6f4; --cyan-bright:#9fe6ff; --cyan-dim:#2a6e8f;
+    --violet:#9d8bf5; --green:#3fe0a0; --red:#ff6b8a; --gold:#ffce5c;
+    --orange:#ff9a3c; --lime:#c8f241;
+    --text:#cfe6f5; --muted:#6f93ac; --line:rgba(56,198,244,.35);
+    --glow:0 0 12px rgba(56,198,244,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Rajdhani',system-ui,sans-serif;color:var(--text);line-height:1.4;
+    background:
+      radial-gradient(1100px 700px at 50% -15%, #11315a 0%, transparent 55%),
+      radial-gradient(900px 600px at 90% 110%, #14264a 0%, transparent 50%),
+      linear-gradient(180deg, var(--bg1), var(--bg0));
+    background-attachment:fixed;min-height:100vh;
+    padding:clamp(12px,3vw,30px);position:relative;overflow-x:hidden;
+  }
+  #hexbg{position:fixed;inset:0;z-index:-2;width:100%;height:100%;opacity:.55}
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(0deg,rgba(56,198,244,.035) 0,rgba(56,198,244,.035) 1px,transparent 1px,transparent 3px);
+    animation:scan 8s linear infinite;
+  }
+  @keyframes scan{to{background-position:0 600px}}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{max-width:840px;margin:0 auto;position:relative}
+
+  .frame{position:relative;background:var(--panel);backdrop-filter:blur(3px);
+    border:1px solid var(--line);border-radius:4px;margin-bottom:16px;
+    box-shadow:0 0 22px rgba(8,20,44,.7), inset 0 0 30px rgba(56,198,244,.05);padding:18px 20px}
+  .frame::before,.frame::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--cyan);filter:drop-shadow(var(--glow))}
+  .frame::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+  .frame::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+  .frame>.br2{position:absolute;width:16px;height:16px;border:2px solid var(--cyan);filter:drop-shadow(var(--glow))}
+  .frame>.br2.tr{top:-1px;right:-1px;border-left:0;border-bottom:0}
+  .frame>.br2.bl{bottom:-1px;left:-1px;border-right:0;border-top:0}
+
+  .sys-title{font-family:'Orbitron',sans-serif;text-align:center;letter-spacing:.22em;
+    color:var(--cyan-bright);font-weight:700;text-transform:uppercase;
+    text-shadow:0 0 10px rgba(56,198,244,.8),0 0 24px rgba(56,198,244,.35);
+    font-size:clamp(15px,3.6vw,20px);padding-bottom:8px;margin-bottom:14px;position:relative}
+  .sys-title::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:60%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:var(--glow)}
+  .sys-sub{font-family:'Orbitron',sans-serif;letter-spacing:.16em;color:var(--cyan);font-size:11px;
+    text-transform:uppercase;text-shadow:0 0 8px rgba(56,198,244,.6)}
+
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding:0 4px}
+  .menu{font-family:'Orbitron';color:var(--cyan);letter-spacing:.2em;font-size:12px;text-shadow:var(--glow)}
+  .zone{font-size:12px;color:var(--muted);letter-spacing:.06em;text-align:right}
+  .zone b{color:var(--cyan-bright);font-weight:600}
+
+  .notif{display:flex;gap:14px;align-items:center}
+  .notif .bang{width:42px;height:42px;border:2px solid var(--cyan);border-radius:50%;display:grid;place-items:center;
+    font-family:'Orbitron';font-size:22px;color:var(--cyan-bright);flex:none;
+    box-shadow:var(--glow),inset 0 0 12px rgba(56,198,244,.3);animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 22px rgba(56,198,244,.9),inset 0 0 16px rgba(56,198,244,.5)}}
+  .notif .body{flex:1}
+  .notif .lbl{font-family:'Orbitron';font-size:10px;letter-spacing:.2em;color:var(--cyan);margin-bottom:3px}
+  .notif .msg{font-size:16px;font-weight:500;color:var(--text)}
+  .notif-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(157,139,245,.3),transparent);margin:14px 0}
+  .bang.signal{border-color:var(--violet);font-size:18px;animation:pulse-v 2.6s ease-in-out infinite;box-shadow:0 0 12px rgba(157,139,245,.5),inset 0 0 12px rgba(157,139,245,.2)}
+  @keyframes pulse-v{50%{box-shadow:0 0 22px rgba(157,139,245,.8),inset 0 0 16px rgba(157,139,245,.4)}}
+
+  .lvlrow{display:flex;align-items:center;gap:18px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+  .lvl{text-align:center}
+  .lvl .n{font-family:'Orbitron';font-weight:800;font-size:46px;line-height:.9;color:var(--cyan-bright);text-shadow:0 0 16px rgba(56,198,244,.7)}
+  .lvl .c{font-family:'Orbitron';font-size:10px;letter-spacing:.3em;color:var(--cyan)}
+  .jobtitle{font-size:13px;line-height:1.7}
+  .jobtitle .k{color:var(--muted);letter-spacing:.08em}
+  .jobtitle .v{color:var(--text);font-weight:600}
+  .jobtitle .v.rank{color:var(--gold);text-shadow:0 0 8px rgba(255,206,92,.5)}
+
+  .bars{display:flex;flex-direction:column;gap:11px;margin:14px 0;padding:14px;border:1px solid rgba(56,198,244,.18);border-radius:4px;background:rgba(4,10,22,.4)}
+  .gauge{display:flex;align-items:center;gap:10px}
+  .gauge .tag{font-family:'Orbitron';font-size:11px;font-weight:700;letter-spacing:.05em;width:38px;flex:none}
+  .gauge .tag.hp{color:var(--green)}.gauge .tag.mp{color:var(--cyan-bright)}.gauge .tag.xp{color:var(--gold)}
+  .gauge .track{flex:1;height:14px;background:rgba(0,0,0,.45);border:1px solid rgba(56,198,244,.25);position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  .gauge .fill{height:100%;width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .gauge .fill.hp{background:linear-gradient(90deg,#1d8a5e,var(--green));box-shadow:0 0 10px rgba(63,224,160,.6)}
+  .gauge .fill.mp{background:linear-gradient(90deg,#2078a0,var(--cyan));box-shadow:0 0 10px rgba(56,198,244,.6)}
+  .gauge .fill.xp{background:linear-gradient(90deg,#b8902f,var(--gold));box-shadow:0 0 10px rgba(255,206,92,.6)}
+  .gauge .val{font-family:'Orbitron';font-size:11px;color:var(--muted);width:78px;text-align:right;flex:none}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:6px}
+  @media(max-width:480px){.stats{grid-template-columns:1fr}}
+  .stat{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(56,198,244,.15);border-radius:3px;background:rgba(4,10,22,.35)}
+  .stat .ic{font-size:15px;filter:drop-shadow(0 0 5px rgba(56,198,244,.6))}
+  .stat .k{flex:1;font-family:'Orbitron';font-size:10px;letter-spacing:.08em;color:var(--muted)}
+  .stat .v{font-family:'Orbitron';font-weight:700;font-size:15px;color:var(--cyan-bright)}
+  .stat .v.gold{color:var(--gold)}.stat .v.green{color:var(--green)}
+
+  .qcount{font-family:'Orbitron';font-size:12px;color:var(--cyan);float:right;letter-spacing:.1em}
+  .quest{display:flex;align-items:center;gap:13px;padding:11px 10px;border-bottom:1px solid rgba(56,198,244,.12);cursor:pointer;user-select:none;transition:background .15s}
+  .quest:last-child{border-bottom:0}
+  .quest:hover{background:rgba(56,198,244,.06)}
+  .qbox{width:24px;height:24px;border:2px solid var(--cyan-dim);flex:none;display:grid;place-items:center;
+    clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);transition:.18s;background:rgba(4,10,22,.5)}
+  .qbox svg{width:13px;height:13px;opacity:0;transform:scale(.4);transition:.18s}
+  .quest.on .qbox{background:var(--cyan);border-color:var(--cyan-bright);box-shadow:0 0 12px rgba(56,198,244,.8)}
+  .quest.on .qbox svg{opacity:1;transform:scale(1)}
+  .quest .qt{flex:1;font-size:15px;font-weight:500}
+  .quest .qt small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+  .quest.on .qt{color:var(--muted);text-decoration:line-through}
+  .quest .badge{font-family:'Orbitron';font-size:9px;letter-spacing:.08em;color:var(--cyan);border:1px solid rgba(56,198,244,.3);padding:2px 6px;border-radius:2px}
+  .quest.on .badge{color:var(--green);border-color:rgba(63,224,160,.4)}
+  .questdone{margin-top:12px;text-align:center;font-family:'Orbitron';font-size:12px;letter-spacing:.16em;
+    color:var(--green);text-shadow:0 0 10px rgba(63,224,160,.6);opacity:0;transition:opacity .4s;height:0;overflow:hidden}
+  .questdone.show{opacity:1;height:auto;padding-top:6px}
+
+  /* ======= TRAINING PANEL ======= */
+  .train-tabs{display:flex;margin-bottom:16px;border:1px solid rgba(56,198,244,.2);border-radius:3px;overflow:hidden}
+  .train-tab{flex:1;font-family:'Orbitron';font-size:9px;letter-spacing:.1em;padding:10px 6px;text-align:center;
+    cursor:pointer;color:var(--muted);background:rgba(4,10,22,.5);border:0;transition:.15s;text-transform:uppercase;
+    border-right:1px solid rgba(56,198,244,.2)}
+  .train-tab:last-child{border-right:0}
+  .train-tab.active{color:var(--cyan-bright);background:rgba(56,198,244,.1);text-shadow:0 0 8px rgba(56,198,244,.5)}
+  .train-pane{display:none}.train-pane.active{display:block}
+
+  .day-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+  .day-pills::-webkit-scrollbar{display:none}
+  .day-pill{font-family:'Orbitron';font-size:10px;letter-spacing:.08em;padding:7px 13px;border:1px solid rgba(56,198,244,.22);
+    border-radius:2px;cursor:pointer;color:var(--muted);background:rgba(4,10,22,.5);white-space:nowrap;transition:.15s;flex:none}
+  .day-pill.str.active{background:rgba(200,242,65,.12);border-color:var(--lime);color:var(--lime);box-shadow:0 0 8px rgba(200,242,65,.2)}
+  .day-pill.run.active{background:rgba(90,180,255,.12);border-color:#5ab4ff;color:#9fd4ff;box-shadow:0 0 8px rgba(90,180,255,.2)}
+  .day-pill.rest.active{background:rgba(111,147,172,.1);border-color:var(--muted);color:var(--text)}
+
+  .workout-card{background:rgba(4,10,22,.4);border:1px solid rgba(56,198,244,.18);border-radius:4px;overflow:hidden}
+  .workout-head{padding:14px 16px;border-bottom:1px solid rgba(56,198,244,.12);display:flex;align-items:center;gap:12px}
+  .wday-badge{font-family:'Orbitron';font-size:11px;font-weight:700;padding:4px 10px;border-radius:2px;letter-spacing:.08em}
+  .wday-badge.str{background:rgba(200,242,65,.15);color:var(--lime);border:1px solid rgba(200,242,65,.35)}
+  .wday-badge.run{background:rgba(90,180,255,.15);color:#9fd4ff;border:1px solid rgba(90,180,255,.35)}
+  .wday-badge.rest{background:rgba(111,147,172,.12);color:var(--muted);border:1px solid rgba(111,147,172,.3)}
+  .workout-label{font-size:15px;font-weight:600}
+  .workout-type-label{font-size:11px;color:var(--muted);margin-top:2px}
+
+  .w-section{padding:14px 16px;border-bottom:1px solid rgba(56,198,244,.07)}
+  .w-section:last-child{border-bottom:0}
+  .w-sec-title{font-family:'Orbitron';font-size:9px;letter-spacing:.14em;margin-bottom:10px;text-transform:uppercase}
+  .w-sec-title.str{color:var(--lime)}.w-sec-title.run{color:#9fd4ff}.w-sec-title.rest{color:var(--muted)}
+  .w-item{display:flex;gap:9px;margin-bottom:7px;font-size:14px;line-height:1.5;align-items:flex-start}
+  .w-dot{width:5px;height:5px;border-radius:50%;margin-top:7px;flex:none}
+  .w-dot.str{background:var(--lime)}.w-dot.run{background:#9fd4ff}.w-dot.rest{background:var(--muted)}
+  .w-callout{color:var(--gold)}
+  .twoaday{margin-top:10px;padding:10px 14px;background:rgba(255,154,60,.06);border:1px solid rgba(255,154,60,.22);border-radius:3px;font-size:13px;color:var(--muted)}
+  .twoaday b{color:var(--orange)}
+
+  .phase-card{border:1px solid rgba(56,198,244,.16);border-radius:4px;overflow:hidden;margin-bottom:12px;background:rgba(4,10,22,.35)}
+  .phase-head{padding:13px 16px;border-bottom:1px solid rgba(56,198,244,.1)}
+  .phase-badge{font-family:'Orbitron';font-size:9px;font-weight:800;letter-spacing:.1em;padding:3px 8px;border-radius:2px;margin-bottom:5px;display:inline-block}
+  .phase-name{font-size:14px;font-weight:600}
+  .phase-dates{font-size:11px;color:var(--muted);margin-top:2px}
+  .phase-body{padding:13px 16px}
+  .phase-goal{font-size:13px;font-weight:600;margin-bottom:12px}
+  .run-row{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;font-size:13px}
+  .run-day{font-family:'Orbitron';font-size:10px;font-weight:700;min-width:36px;padding-top:1px}
+  .milestones{background:rgba(4,10,22,.4);border-radius:3px;padding:10px 12px;margin-top:12px}
+  .milestone-hd{font-family:'Orbitron';font-size:9px;letter-spacing:.12em;color:var(--muted);margin-bottom:7px;text-transform:uppercase}
+  .milestone{font-size:13px;padding:3px 0 3px 10px;border-left:2px solid;margin-bottom:3px;margin-left:4px}
+  .rule-callout{padding:11px 14px;background:rgba(200,242,65,.05);border:1px solid rgba(200,242,65,.18);border-radius:3px;font-size:13px;color:var(--muted);margin-top:4px}
+  .rule-callout b{color:var(--lime)}
+
+  .skill-tabs{display:flex;gap:8px;margin-bottom:16px}
+  .skill-tab{flex:1;padding:12px;border:1px solid rgba(56,198,244,.18);border-radius:4px;cursor:pointer;text-align:center;background:rgba(4,10,22,.4);transition:.15s}
+  .skill-tab.lime.active{border-color:var(--lime);background:rgba(200,242,65,.08)}
+  .skill-tab.orange.active{border-color:var(--orange);background:rgba(255,154,60,.08)}
+  .skill-tab-name{font-family:'Orbitron';font-size:13px;font-weight:700;color:var(--muted)}
+  .skill-tab-sub{font-size:11px;color:var(--muted);margin-top:3px}
+  .skill-tab.lime.active .skill-tab-name{color:var(--lime)}.skill-tab.orange.active .skill-tab-name{color:var(--orange)}
+  .skill-timeline{padding:9px 12px;border-radius:3px;background:rgba(4,10,22,.4);border:1px solid rgba(56,198,244,.14);font-size:13px;display:flex;justify-content:space-between;margin-bottom:14px}
+  .step-card{background:rgba(4,10,22,.4);border:1px solid rgba(56,198,244,.14);border-radius:4px;padding:15px 16px;margin-bottom:10px;position:relative;overflow:hidden}
+  .step-bar{position:absolute;top:0;left:0;width:3px;height:100%}
+  .step-level{font-family:'Orbitron';font-size:9px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:6px}
+  .step-name{font-size:14px;font-weight:700;margin-bottom:7px}
+  .step-cue{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+  .step-unlock{background:rgba(4,10,22,.5);border-radius:3px;padding:7px 10px;font-size:12px}
+  .honest-note{padding:11px 14px;background:rgba(255,154,60,.05);border:1px solid rgba(255,154,60,.22);border-radius:3px;font-size:13px;color:var(--muted);margin-top:4px}
+  .honest-note b{color:var(--orange)}
+
+  /* ======= GOLD ======= */
+  .gold-big{font-family:'Orbitron';font-weight:800;font-size:clamp(38px,11vw,56px);line-height:1;text-align:center;
+    color:var(--gold);text-shadow:0 0 18px rgba(255,206,92,.6),0 0 40px rgba(255,206,92,.25);margin:4px 0}
+  .gold-big.neg{color:var(--red);text-shadow:0 0 18px rgba(255,107,138,.6)}
+  .gold-ctx{text-align:center;font-size:13.5px;color:var(--muted);max-width:46ch;margin:0 auto 6px}
+  .gold-ctx b{color:var(--cyan-bright)}
+  .reveal{display:block;text-align:center;margin-top:10px;font-family:'Orbitron';font-size:10px;letter-spacing:.14em;color:var(--cyan);cursor:pointer;text-shadow:var(--glow)}
+  details.ledger{margin-top:8px;border-top:1px solid rgba(56,198,244,.15);padding-top:10px}
+  details.ledger>summary{cursor:pointer;list-style:none;font-family:'Orbitron';font-size:11px;letter-spacing:.12em;color:var(--cyan);padding:6px 0}
+  details.ledger>summary::-webkit-details-marker{display:none}
+  .frow{display:flex;gap:10px;padding:8px 8px;font-size:14px;align-items:center}
+  .frow:nth-child(odd){background:rgba(56,198,244,.04)}
+  .frow .nm{flex:1}.frow .nm small{display:block;color:var(--muted);font-size:11px}
+  .frow .v{font-family:'Orbitron';font-size:13px;font-weight:600}
+  .frow.in .v{color:var(--green)}
+  .frow.tot{border-top:1px dashed rgba(56,198,244,.3);margin-top:5px;padding-top:11px;font-weight:600}
+  .frow.tot .v{font-size:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-top:12px}
+  .field label{display:block;font-size:10px;letter-spacing:.06em;color:var(--muted);margin-bottom:4px;font-family:'Orbitron'}
+  .inp{display:flex;align-items:center;background:rgba(4,10,22,.6);border:1px solid rgba(56,198,244,.25);padding:0 9px}
+  .inp:focus-within{border-color:var(--cyan);box-shadow:var(--glow)}
+  .inp span{color:var(--muted)}
+  .inp input{border:0;outline:0;width:100%;padding:8px 5px;font-family:'Orbitron';font-size:13px;color:var(--cyan-bright);background:none}
+  .inp input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .drainbar{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,206,92,.3);background:rgba(255,206,92,.06);padding:9px 13px;margin:13px 0 6px}
+  .drainbar .l{font-size:12px;color:var(--gold);letter-spacing:.04em}
+  .drainbar .v{font-family:'Orbitron';font-weight:700;color:var(--gold)}
+  .sub{display:flex;align-items:center;gap:11px;padding:9px 2px;border-bottom:1px solid rgba(56,198,244,.1)}
+  .sub:last-child{border-bottom:0}.sub .meta{flex:1;min-width:0}
+  .sub .n{font-weight:600;font-size:14px}.sub .d{font-size:11px;color:var(--muted)}
+  .sub .pr{font-family:'Orbitron';font-size:12px;font-weight:600;white-space:nowrap}
+  .biz{font-family:'Orbitron';font-size:8px;letter-spacing:.06em;color:var(--gold);border:1px solid rgba(255,206,92,.4);padding:2px 5px;margin-left:6px}
+  .tg{position:relative;width:42px;height:24px;flex:none;cursor:pointer}
+  .tg input{opacity:0;width:0;height:0;position:absolute}
+  .tg .slot{position:absolute;inset:0;background:#1a2c44;border:1px solid rgba(56,198,244,.3);transition:.2s}
+  .tg .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;background:var(--muted);transition:.2s}
+  .tg input:checked+.slot{background:rgba(56,198,244,.25);border-color:var(--cyan)}
+  .tg input:checked+.slot+.knob{transform:translateX(18px);background:var(--cyan);box-shadow:0 0 8px rgba(56,198,244,.8)}
+  .sub.off{opacity:.45}.sub.off .pr{text-decoration:line-through}
+
+  .log{display:flex;flex-direction:column;gap:11px}
+  .logitem{display:flex;gap:12px;padding:11px 12px;border-left:2px solid var(--cyan);background:rgba(56,198,244,.05)}
+  .logitem.g{border-left-color:var(--gold);background:rgba(255,206,92,.05)}
+  .logitem .lk{font-family:'Orbitron';font-size:9px;letter-spacing:.12em;color:var(--cyan);writing-mode:vertical-rl;flex:none;padding:2px 0}
+  .logitem.g .lk{color:var(--gold)}
+  .logitem .lb{font-size:14px;line-height:1.45}
+
+  .ach{border-color:rgba(255,206,92,.5);box-shadow:0 0 26px rgba(255,206,92,.12),inset 0 0 30px rgba(255,206,92,.05)}
+  .ach .sys-title{color:var(--gold);text-shadow:0 0 12px rgba(255,206,92,.8)}
+  .ach .sys-title::after{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .ach::before,.ach::after,.ach .br2{border-color:var(--gold);filter:drop-shadow(0 0 10px rgba(255,206,92,.7))}
+  .boss{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;text-align:center}
+  .boss .killnum{font-family:'Orbitron';font-weight:800;font-size:34px;color:var(--gold);text-shadow:0 0 14px rgba(255,206,92,.6)}
+  .boss .killnum s{color:var(--red);font-size:18px;text-decoration:line-through;display:block;font-weight:600}
+  .boss p{font-size:14px;color:var(--text);max-width:42ch}.boss p b{color:var(--gold)}
+  .foot{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.7;letter-spacing:.03em}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg id="hexbg" preserveAspectRatio="xMidYMid slice"></svg>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="menu">&#9776; THE&nbsp;SYSTEM</div>
+    <div class="zone">SECTOR · DELMAR<br><b id="wx">scanning…</b></div>
+  </div>
+
+  <!-- NOTIFICATION -->
+  <section class="frame">
+    <span class="br2 tr"></span><span class="br2 bl"></span>
+    <div class="notif">
+      <div class="bang">!</div>
+      <div class="body">
+        <div class="lbl" id="notif-lbl">NOTIFICATION</div>
+        <div class="msg" id="notif-msg">Initializing…</div>
+      </div>
+    </div>
+    <div class="notif-divider"></div>
+    <div class="notif">
+      <div class="bang signal">&#9670;</div>
+      <div class="body">
+        <div class="lbl" style="color:var(--violet)">SIGNAL · CONVERSATION STARTER</div>
+        <div class="msg" id="convo-msg" style="font-size:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATUS -->
+  <section class="frame">
+    <span class="br2 tr"></span><span class="br2 bl"></span>
+    <div class="sys-title">Status</div>
+    <div class="lvlrow">
+      <div class="lvl"><div class="n num" id="level">1</div><div class="c">Level</div></div>
+      <div class="jobtitle">
+        <div><span class="k">JOB:</span> <span class="v">Hunter of Leaks</span></div>
+        <div><span class="k">TITLE:</span> <span class="v rank" id="rank">Awakened</span></div>
+      </div>
+    </div>
+    <div class="bars">
+      <div class="gauge"><div class="tag hp">HP</div><div class="track"><div class="fill hp" id="hp-fill"></div></div><div class="val" id="hp-val">0/4</div></div>
+      <div class="gauge"><div class="tag mp">MP</div><div class="track"><div class="fill mp" id="mp-fill"></div></div><div class="val" id="mp-val">0/4</div></div>
+      <div class="gauge"><div class="tag xp">XP</div><div class="track"><div class="fill xp" id="xp-fill"></div></div><div class="val" id="xp-val">0/10</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="ic">&#128293;</span><span class="k">DAY STREAK</span><span class="v" id="streak">0</span></div>
+      <div class="stat"><span class="ic">&#9876;</span><span class="k">QUESTS CLEARED</span><span class="v" id="qtotal">0</span></div>
+      <div class="stat"><span class="ic">&#128176;</span><span class="k">GOLD RECLAIMED</span><span class="v gold" id="gold-reclaimed">$0</span></div>
+      <div class="stat"><span class="ic">&#128737;</span><span class="k">INTEREST SLAIN</span><span class="v green">$3.4K</span></div>
+    </div>
+  </section>
+
+  <!-- DAILY QUESTS -->
+  <section class="frame">
+    <span class="br2 tr"></span><span class="br2 bl"></span>
+    <div class="sys-title">Daily Quests <span class="qcount" id="qcount">[0/8]</span></div>
+    <div class="sys-sub" style="margin-bottom:8px">&#9656; Fuel &amp; Body</div>
+    <div id="hp-quests"></div>
+    <div class="sys-sub" style="margin:14px 0 8px">&#9656; Movement</div>
+    <div id="mp-quests"></div>
+    <div class="questdone" id="questdone">&#9733; ALL QUESTS CLEARED — THE SYSTEM IS PLEASED &#9733;</div>
+  </section>
+
+  <!-- TRAINING PROTOCOL -->
+  <section class="frame">
+    <span class="br2 tr"></span><span class="br2 bl"></span>
+    <div class="sys-title">Training Protocol</div>
+
+    <div class="train-tabs">
+      <button class="train-tab active" data-pane="pane-week">&#9658; WEEK 1</button>
+      <button class="train-tab" data-pane="pane-hm">&#9658; HALF MARATHON</button>
+      <button class="train-tab" data-pane="pane-skills">&#9658; SKILLS</button>
+    </div>
+
+    <div class="train-pane active" id="pane-week">
+      <div class="day-pills" id="day-pills"></div>
+      <div id="workout-detail"></div>
+    </div>
+
+    <div class="train-pane" id="pane-hm">
+      <div style="background:rgba(4,10,22,.4);border:1px solid rgba(56,198,244,.16);border-radius:4px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px">
+        <div style="font-size:26px">&#127874;</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">Half Marathon — Spring 2026</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px">26 weeks · 3 runs/week · 4 miles &#8594; 13.1 miles</div>
+        </div>
+      </div>
+      <div id="hm-phases"></div>
+      <div class="rule-callout"><b>The 10% Rule:</b> Never increase your long run by more than 10% week over week. Single biggest injury prevention rule in distance running.</div>
+    </div>
+
+    <div class="train-pane" id="pane-skills">
+      <div class="skill-tabs">
+        <div class="skill-tab lime active" data-skill="0">
+          <div class="skill-tab-name">L-Sit</div>
+          <div class="skill-tab-sub">6–10 weeks</div>
+        </div>
+        <div class="skill-tab orange" data-skill="1">
+          <div class="skill-tab-name">Planche</div>
+          <div class="skill-tab-sub">6–18 months</div>
+        </div>
+      </div>
+      <div id="skill-detail"></div>
+    </div>
+  </section>
+
+  <!-- GOLD -->
+  <section class="frame">
+    <span class="br2 tr"></span><span class="br2 bl"></span>
+    <div class="sys-title">Available Gold</div>
+    <div class="gold-big num" id="gold">$0</div>
+    <div class="gold-ctx" id="gold-ctx"></div>
+    <span class="reveal" id="ledger-toggle">&#9662; OPEN TREASURY LEDGER</span>
+    <div id="ledger-wrap" style="display:none">
+      <div id="flow" style="margin-top:12px"></div>
+      <details class="ledger"><summary>&#9881; RECALIBRATE VALUES</summary>
+        <div class="grid" id="inputs"></div>
+      </details>
+      <div class="drainbar"><span class="l">&#9888; Mana drains sealed if toggled off</span><span class="v"><span id="saved">$0</span>/mo</span></div>
+      <div id="subs"></div>
+    </div>
+  </section>
+
+  <!-- SYSTEM LOG -->
+  <section class="frame">
+    <span class="br2 tr"></span><span class="br2 bl"></span>
+    <div class="sys-title">System Log</div>
+    <div class="log">
+      <div class="logitem"><div class="lk">TACTIC</div><div class="lb" id="adhd"></div></div>
+      <div class="logitem g"><div class="lk">INTEL</div><div class="lb" id="fact"></div></div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENT -->
+  <section class="frame ach">
+    <span class="br2 tr"></span><span class="br2 bl"></span>
+    <div class="sys-title">&#9733; Achievement Unlocked</div>
+    <div class="boss">
+      <div class="killnum">$49<s>$3,448</s></div>
+      <p>You reduced the <b>Interest Wraith</b> by ~98% — from $3,448/yr (2023) to $49 (2026). That boss is nearly dead. <b>~$3,400/yr</b> reclaimed. The hard part is already behind you, Hunter.</p>
+    </div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+(function(){
+  var mem={};
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){mem[k]=v;}}
+  function load(k,d){try{var x=localStorage.getItem(k);return x!==null?JSON.parse(x):(k in mem?mem[k]:d);}catch(e){return k in mem?mem[k]:d;}}
+
+  var now=new Date();
+  var todayKey=now.toISOString().slice(0,10);
+  var doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+  var pick=function(a){return a[doy%a.length];};
+
+  /* hex background */
+  (function(){
+    try{
+      var svg=document.getElementById('hexbg');
+      function draw(){
+        var w=window.innerWidth,h=window.innerHeight,r=34;
+        svg.setAttribute('viewBox','0 0 '+w+' '+h);
+        var dx=Math.sqrt(3)*r,dy=r*1.5,out='';
+        for(var row=0,y=0;y<h+r;row++,y=row*dy){
+          for(var x=(row%2?dx/2:0);x<w+r;x+=dx){
+            var pts='';
+            for(var i=0;i<6;i++){var a=(Math.PI/180)*(60*i-30);pts+=(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)+' ';}
+            var bright=Math.random()<0.05;
+            out+='<polygon points="'+pts+'" fill="none" stroke="'+(bright?'#7fe0ff':'#1f6f96')+'" stroke-width="'+(bright?1.2:0.6)+'" opacity="'+(bright?0.7:0.28)+'"'+(bright?' filter="url(#g)"':'')+'/>';
+          }
+        }
+        svg.innerHTML='<defs><filter id="g"><feGaussianBlur stdDeviation="2"/></filter></defs>'+out;
+      }
+      draw();
+      var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,200);});
+    }catch(e){}
+  })();
+
+  /* weather */
+  (function(){
+    var codes={0:["Clear","\u2600"],1:["Mostly clear","\uD83C\uDF24"],2:["Partly cloudy","\u26C5"],3:["Overcast","\u2601"],
+      45:["Fog","\uD83C\uDF2B"],48:["Fog","\uD83C\uDF2B"],51:["Drizzle","\uD83C\uDF26"],53:["Drizzle","\uD83C\uDF26"],55:["Drizzle","\uD83C\uDF26"],
+      61:["Rain","\uD83C\uDF27"],63:["Rain","\uD83C\uDF27"],65:["Heavy rain","\uD83C\uDF27"],
+      71:["Snow","\u2744"],73:["Snow","\u2744"],75:["Heavy snow","\u2744"],
+      80:["Showers","\uD83C\uDF26"],81:["Showers","\uD83C\uDF26"],82:["Storm","\u26C8"],95:["Storm","\u26C8"],96:["Storm","\u26C8"],99:["Storm","\u26C8"]};
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=42.6276&longitude=-73.7787&current=temperature_2m,apparent_temperature,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York')
+      .then(function(r){return r.json();}).then(function(j){
+        var c=j.current,k=codes[c.weather_code]||["—","\u00B7"];
+        document.getElementById('wx').innerHTML=k[1]+' '+Math.round(c.temperature_2m)+'\u00B0 '+k[0].toUpperCase();
+      }).catch(function(){document.getElementById('wx').textContent='OFFLINE';});
+  })();
+
+  /* notification */
+  var mindsets=[
+    "Progress, not perfection. One better choice clears today.",
+    "You are not behind. You are exactly where the next good move begins.",
+    "Gold is a tool, not a verdict on your worth. Wield it kindly.",
+    "A small win counted beats a grand plan abandoned.",
+    "Spending on joy you chose on purpose is not a leak. It is fuel.",
+    "You cut your interest by 98% alone. You clear hard dungeons.",
+    "Curiosity over judgment. See the number, breathe, decide.",
+    "Future-you is in your party, cheering. Save a little for them.",
+    "Rest restores MP. A calm mind makes sharper choices.",
+    "You can want a full life and a funded one. Both can level up.",
+    "One pause before a purchase is a small act of self-respect.",
+    "The goal is not less life. It is more of the life you love."
+  ];
+  var isFri=now.getDay()===5;
+  document.getElementById('notif-lbl').textContent=isFri?'NOTIFICATION · SALSA FRIDAY':'NOTIFICATION';
+  document.getElementById('notif-msg').textContent=pick(mindsets);
+
+  document.getElementById('adhd').textContent=pick([
+    "Remove your saved card from Amazon. Friction beats willpower.",
+    "24-hour rule on anything over $50. Still want it tomorrow? Claim it.",
+    "Body-double your money admin: do it on a call or with music on.",
+    "Automate one thing today so your brain never tracks it again.",
+    "Pay future-you first: schedule savings for payday, before you see it.",
+    "Make the boring task visible. A sticky note beats memory.",
+    "Pack tomorrow's lunch tonight, before decision-fatigue hits.",
+    "Name the feeling before the purchase. The cart is not the fix.",
+    "Keep one fun-money pouch so spending there never triggers guilt.",
+    "Two-minute rule: if it takes under two minutes, do it now.",
+    "Glance at one number a day, not the whole statement weekly.",
+    "Celebrate out loud when you skip an impulse buy. Reward the win."
+  ]);
+  document.getElementById('fact').textContent=pick([
+    "Honey never spoils. Edible pots were found in 3,000-year-old tombs.",
+    "Otters hold hands while sleeping so they do not drift apart.",
+    "A day on Venus is longer than its year.",
+    "Bananas are berries, botanically. Strawberries are not.",
+    "Octopuses have three hearts and blue, copper-based blood.",
+    "The Eiffel Tower grows over 6 inches taller in summer heat.",
+    "Wombats produce cube-shaped poop. The only animal that does.",
+    "There are more chess games than atoms in the observable universe.",
+    "Sea otters have up to a million hairs per square inch of fur.",
+    "A group of flamingos is called a flamboyance.",
+    "Sharks are older than trees, and older than Saturn's rings.",
+    "An hour of salsa burns ~400 calories. Joy that counts as cardio."
+  ]);
+
+  document.getElementById('convo-msg').textContent=pick([
+    "If you could only eat one cuisine for the rest of your life, what are you picking — and what's the dish that seals it?",
+    "What's a skill you have that would genuinely surprise most people who know you?",
+    "You get a free round-trip to anywhere, but you have to leave tomorrow. Where are you going?",
+    "What's the most fun you've ever had that cost basically nothing?",
+    "If your life right now had a movie title, what would it be?",
+    "What's a totally irrational food opinion you will defend with your whole chest?",
+    "If you had to pick one song to walk into every room to, what is it?",
+    "What childhood activity do you secretly still love doing?",
+    "You can only keep three apps on your phone forever. What stays?",
+    "What's the best compliment anyone has ever given you?",
+    "If you could swap lives with anyone for exactly one week, who and why?",
+    "What's something you do that you didn't expect to enjoy but now can't stop?",
+    "What's the most spontaneous thing you've ever done — did it pay off?",
+    "If your pet (or imaginary pet) could talk, what's the first thing it would roast you for?",
+    "What's a place you've been that you think about more than you expected to?",
+    "You can only listen to one album on repeat for the next 30 days. What are you picking and why?",
+    "What's a movie or show that you watched purely by accident and it became a favorite?",
+    "If you could add one rule to every gym in the world, what is it?",
+    "What's the weirdest thing you genuinely find relaxing?",
+    "If your current self could give advice to your 16-year-old self in exactly one sentence, what's the sentence?"
+  ]);
+
+  /* quests */
+  var TICK='<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#04101e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var hpItems=[{t:"Drink 8 glasses of water",s:"the easiest win there is"},{t:"Protein at each meal"},{t:"2 servings veg or fruit"},{t:"Pack one meal from home",s:"~$150/mo reclaimed",badge:"+GOLD"}];
+  var mpItems=[{t:"Move 20+ minutes",s:"a walk counts"},{t:"Strength or stretch"},{t:"Step outside once"},{t:"Dance",s:"Friday salsa = workout + joy",badge:"+JOY"}];
+  var qstate=load('quests',{date:'',v:{}});
+  if(qstate.date!==todayKey){qstate={date:todayKey,v:{}};save('quests',qstate);}
+  var meta=load('meta',{xp:0,streak:0,last:'',cleared:0});
+
+  function keyOf(g,i){return g+i;}
+  function renderQ(grp,items,el){
+    var box=document.getElementById(el);box.innerHTML='';
+    items.forEach(function(it,i){
+      var on=!!qstate.v[keyOf(grp,i)];
+      var row=document.createElement('div');row.className='quest'+(on?' on':'');
+      row.innerHTML='<div class="qbox">'+TICK+'</div><div class="qt">'+it.t+(it.s?'<small>'+it.s+'</small>':'')+'</div>'+(it.badge?'<span class="badge">'+it.badge+'</span>':'');
+      row.addEventListener('click',function(){toggleQ(grp,i,row);});
+      box.appendChild(row);
+    });
+  }
+  function toggleQ(grp,i,row){
+    var k=keyOf(grp,i),was=!!qstate.v[k];qstate.v[k]=!was;save('quests',qstate);
+    row.classList.toggle('on',qstate.v[k]);
+    if(!was){meta.xp+=1;meta.cleared+=1;
+      if(meta.last!==todayKey){var y=new Date(now);y.setDate(y.getDate()-1);
+        meta.streak=(meta.last===y.toISOString().slice(0,10))?meta.streak+1:1;meta.last=todayKey;}
+    }else{meta.xp=Math.max(0,meta.xp-1);meta.cleared=Math.max(0,meta.cleared-1);}
+    save('meta',meta);updateStatus();
+  }
+  function countOn(g,items){var c=0;items.forEach(function(_,i){if(qstate.v[keyOf(g,i)])c++;});return c;}
+  function levelFromXp(xp){return 1+Math.floor(xp/10);}
+  function rankFor(l){
+    if(l>=25)return"S-Rank Sovereign";if(l>=17)return"A-Rank Hunter";if(l>=12)return"B-Rank Tactician";
+    if(l>=8)return"C-Rank Strategist";if(l>=5)return"D-Rank Planner";if(l>=3)return"E-Rank Saver";return"Awakened";}
+  function updateStatus(){
+    var hp=countOn('hp',hpItems),mp=countOn('mp',mpItems),total=hp+mp,all=hpItems.length+mpItems.length;
+    document.getElementById('hp-fill').style.width=(hp/hpItems.length*100)+'%';
+    document.getElementById('mp-fill').style.width=(mp/mpItems.length*100)+'%';
+    document.getElementById('hp-val').textContent=hp+'/'+hpItems.length;
+    document.getElementById('mp-val').textContent=mp+'/'+mpItems.length;
+    document.getElementById('qcount').textContent='['+total+'/'+all+']';
+    var lvl=levelFromXp(meta.xp),into=meta.xp%10;
+    document.getElementById('level').textContent=lvl;
+    document.getElementById('rank').textContent=rankFor(lvl);
+    document.getElementById('xp-fill').style.width=(into/10*100)+'%';
+    document.getElementById('xp-val').textContent=into+'/10';
+    document.getElementById('streak').textContent=meta.streak;
+    document.getElementById('qtotal').textContent=meta.cleared;
+    document.getElementById('questdone').classList.toggle('show',total===all);
+  }
+  renderQ('hp',hpItems,'hp-quests');renderQ('mp',mpItems,'mp-quests');
+
+  /* ===== TRAINING ===== */
+  var workouts=[
+    {day:"MON",label:"Upper Strength + Skills",type:"strength",sections:[
+      {title:"Warm-Up (10 min)",items:["Arm circles, shoulder CARs — 2 min","Band pull-aparts — 2×15","Dead hangs — 3×20 sec","Wrist circles & extensions — 2 min"]},
+      {title:"Strength Block",items:["Weighted Pull-Ups — 4×5 (add 10–15 lbs)","Weighted Dips — 4×6 (add 10–15 lbs)","Pike Push-Ups — 3×10 (shoulder prep for planche)","Barbell or DB Row — 3×8","Face Pulls — 3×15"]},
+      {title:"Skill Work (15 min)",items:["Planche Lean — 5×10 sec holds","Tuck L-Sit on parallettes — 5×max hold","Hollow Body Hold — 3×30 sec"]},
+      {title:"Cooldown",items:["Foam roll (2 min)","Static stretch (3–5 min)","Box breathing on floor (3–5 min) ← don't stand up yet"]}
+    ]},
+    {day:"TUE",label:"Zone 2 Run",type:"run",sections:[
+      {title:"Easy Run — 30–35 min",items:["Conversational pace — full sentences the whole time","Target HR: 130–145 bpm if tracking","Focus on nasal breathing if possible","Route: flat terrain preferred this week"]},
+      {title:"Post-Run",items:["5 min walk cooldown","Hip flexor & calf stretch — 2 min each side"]}
+    ]},
+    {day:"WED",label:"Lower Body + Core",type:"strength",sections:[
+      {title:"Warm-Up (10 min)",items:["Hip circles, leg swings — 2 min","Glute bridges — 2×15","Bodyweight squats — 2×10 slow"]},
+      {title:"Strength Block",items:["Barbell Squat or Goblet Squat — 4×6","Romanian Deadlift — 3×8","Bulgarian Split Squat — 3×8 each leg","Nordic Hamstring Curls — 3×5 (eccentric focus)","Calf Raises — 4×15"]},
+      {title:"Core Block",items:["Hanging Knee Raises — 3×12","Ab Wheel Rollout — 3×8","L-Sit Compression — 5×10 sec (seated pike, press floor)","Plank — 3×45 sec"]},
+      {title:"Cooldown",items:["Foam roll legs (2 min)","Static stretch (5 min)","Body scan meditation on floor (3 min)"]}
+    ]},
+    {day:"THU",label:"Tempo Run",type:"run",sections:[
+      {title:"Structure",items:["10 min easy warm-up jog","20 min tempo (comfortably hard — a few words, not sentences)","10 min easy cool-down jog","Total: ~40 min"]},
+      {title:"Post-Run",items:["5 min walk","Stretch quads, hamstrings, calves","Optional: 5 min breathwork"]}
+    ]},
+    {day:"FRI",label:"Full Calisthenics + Skills",type:"strength",sections:[
+      {title:"Warm-Up (10 min)",items:["Full joint CARs — shoulders, wrists, hips","Scapular push-ups — 2×15","Dead hangs — 3×20 sec"]},
+      {title:"Calisthenics Block",items:["Pull-Up variations — 4×6 (wide, neutral, archer — pick 2)","Ring Push-Ups or Archer Push-Ups — 4×8","Dips — 3×10 bodyweight","Australian Rows — 3×12","Pike Push-Ups — 3×10"]},
+      {title:"Skill Deep Work (20 min)",items:["Planche Lean — 6×10 sec (add 1 sec when easy)","Tuck Planche attempts — 5×5 sec holds","L-Sit full attempt — 5×max hold (aim for 5–10 sec)","Hollow Body Rocks — 3×20"]},
+      {title:"Cooldown",items:["Foam roll (2 min)","Static stretch (5 min)","4-7-8 breathing on floor (5 min)"]}
+    ]},
+    {day:"SAT",label:"Long Run",type:"run",sections:[
+      {title:"Week 1 Long Run — 4–5 miles",items:["Easy conversational pace — do not push","Run/walk fine if needed (3 min run / 1 min walk)","Hydrate before, during if over 45 min","This is your base — grows 10% per week"]},
+      {title:"Post-Run Recovery",items:["10 min walk","Full lower body stretch — 10 min","Elevate legs for 10 min if possible","Protein + carbs within 45 min"]}
+    ]},
+    {day:"SUN",label:"Rest / Mobility",type:"rest",sections:[
+      {title:"Active Recovery (pick one or none)",items:["20 min slow walk","Yoga or full-body mobility flow","10 min foam roll + stretch","Genuine rest — this is also training"]},
+      {title:"Mental Reset",items:["Journal your week — what worked, what didn't","Plan next week's non-negotiables","Protect this day — no fires allowed"]}
+    ]}
+  ];
+  var typeLabel={strength:"&#128170; Strength",run:"&#127939; Running",rest:"&#128564; Recovery"};
+
+  var dow=now.getDay();
+  var activeDay=dow===0?6:dow-1;
+
+  function renderDayPills(){
+    var el=document.getElementById('day-pills');el.innerHTML='';
+    workouts.forEach(function(w,i){
+      var btn=document.createElement('button');
+      btn.className='day-pill '+w.type+(i===activeDay?' active':'');
+      btn.textContent=w.day;
+      btn.addEventListener('click',function(){activeDay=i;renderDayPills();renderWorkout();});
+      el.appendChild(btn);
+    });
+  }
+  function renderWorkout(){
+    var w=workouts[activeDay];
+    var html='<div class="workout-card">';
+    html+='<div class="workout-head"><div class="wday-badge '+w.type+'">'+w.day+'</div>';
+    html+='<div><div class="workout-label">'+w.label+'</div><div class="workout-type-label">'+typeLabel[w.type]+'</div></div></div>';
+    w.sections.forEach(function(sec){
+      html+='<div class="w-section"><div class="w-sec-title '+w.type+'">'+sec.title+'</div>';
+      sec.items.forEach(function(item){
+        var hl=item.indexOf('\u2190')!==-1;
+        html+='<div class="w-item"><div class="w-dot '+w.type+'"></div><span'+(hl?' class="w-callout"':'')+'>'+item+'</span></div>';
+      });
+      html+='</div>';
+    });
+    html+='</div>';
+    if(w.type==='strength'){
+      html+='<div class="twoaday"><b>Twice-a-day option:</b> Add an easy 20–30 min evening run or mobility if energy allows. Never pair two hard sessions.</div>';
+    }
+    document.getElementById('workout-detail').innerHTML=html;
+  }
+  renderDayPills();renderWorkout();
+
+  /* Training tab switcher */
+  document.querySelectorAll('.train-tab').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.train-tab').forEach(function(b){b.classList.remove('active');});
+      document.querySelectorAll('.train-pane').forEach(function(p){p.classList.remove('active');});
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.pane).classList.add('active');
+    });
+  });
+
+  /* Half marathon phases */
+  var phaseColors=['#5ab4ff','#ff9a3c','#c8f241','#ff6b8a'];
+  var phases=[
+    {phase:"Phase 1",label:"Base Building",weeks:"Weeks 1–6",dates:"Jul – Aug 2025",
+     goal:"Build aerobic engine. No pace pressure.",
+     structure:[{day:"TUE",type:"Easy Run",detail:"30–35 min, zone 2"},{day:"THU",type:"Tempo",detail:"20 min at comfortably hard pace"},{day:"SAT",type:"Long Run",detail:"Starts at 4–5 mi, +10% weekly"}],
+     milestones:["Week 1: Long run 4–5 miles","Week 3: Long run 6–7 miles","Week 6: Long run 8–9 miles"]},
+    {phase:"Phase 2",label:"Build & Consolidate",weeks:"Weeks 7–14",dates:"Sep – Oct 2025",
+     goal:"Increase volume, introduce interval work.",
+     structure:[{day:"TUE",type:"Easy Run",detail:"40–45 min, zone 2"},{day:"THU",type:"Intervals",detail:"6×800m or 4×1 mile at 10K effort"},{day:"SAT",type:"Long Run",detail:"9–11 miles"}],
+     milestones:["Week 8: Long run 10 miles","Week 10: First double-digit long run","Week 14: Comfortable at 11+ miles"]},
+    {phase:"Phase 3",label:"Half Marathon Specific",weeks:"Weeks 15–22",dates:"Nov – Jan 2026",
+     goal:"Race-specific fitness. Learn your pace.",
+     structure:[{day:"TUE",type:"Easy Run",detail:"45 min, zone 2"},{day:"THU",type:"Race Pace",detail:"3–4 miles at goal half marathon pace"},{day:"SAT",type:"Long Run",detail:"10–12 miles, last 2–3 at race pace"}],
+     milestones:["Week 16: 10-mile long run at race pace finish","Week 19: 12-mile peak long run","Week 22: Optional tune-up 10K"]},
+    {phase:"Phase 4",label:"Taper & Race",weeks:"Weeks 23–26",dates:"Feb – Mar 2026",
+     goal:"Protect fitness. Arrive fresh.",
+     structure:[{day:"TUE",type:"Easy Run",detail:"30 min — don't push"},{day:"THU",type:"Strides",detail:"20 min easy + 4×100m strides"},{day:"RACE",type:"Half Marathon",detail:"&#127874; 37th Birthday Run"}],
+     milestones:["Week 23: Volume drops 20%","Week 25: Volume drops 40%","Race week: Short shakeout only"]}
+  ];
+  var hmEl=document.getElementById('hm-phases');
+  phases.forEach(function(p,pi){
+    var col=phaseColors[pi];
+    var html='<div class="phase-card"><div class="phase-head">';
+    html+='<div class="phase-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55">'+p.phase+'</div>';
+    html+='<div class="phase-name">'+p.label+'</div><div class="phase-dates">'+p.dates+' · '+p.weeks+'</div></div>';
+    html+='<div class="phase-body"><div class="phase-goal" style="color:'+col+'">Goal: '+p.goal+'</div>';
+    p.structure.forEach(function(r){
+      html+='<div class="run-row"><div class="run-day" style="color:'+col+'">'+r.day+'</div><div><strong>'+r.type+'</strong> <span style="color:var(--muted)">— '+r.detail+'</span></div></div>';
+    });
+    html+='<div class="milestones"><div class="milestone-hd">Milestones</div>';
+    p.milestones.forEach(function(m){html+='<div class="milestone" style="border-color:'+col+'">'+m+'</div>';});
+    html+='</div></div></div>';
+    hmEl.innerHTML+=html;
+  });
+
+  /* Skill progressions */
+  var skills=[
+    {name:"L-Sit",cls:"lime",color:"#c8f241",timeline:"6–10 weeks",
+     steps:[
+       {level:"Level 1",name:"Seated Pike Compression",cue:"Sit on floor, legs straight. Press hands into floor beside hips and try to lift glutes. You probably won't lift yet — that's fine. Hold 3×10 sec.",unlock:"Can feel hips lighten off floor"},
+       {level:"Level 2",name:"Tuck Hold (on floor)",cue:"Hands beside hips, both knees tucked to chest, lift. Hold 5×max. Goal: 10 sec hold.",unlock:"Consistent 10 sec tuck hold"},
+       {level:"Level 3",name:"One Leg Extended",cue:"Tuck hold but extend one leg straight. Alternate. 5×5 sec each side.",unlock:"10 sec each side"},
+       {level:"Level 4",name:"Full L-Sit",cue:"Both legs extended parallel to floor. Press shoulders down, chest up, toes pointed. 5×max hold.",unlock:"10–15 sec hold — you're there"}
+     ]},
+    {name:"Planche",cls:"orange",color:"#ff9a3c",timeline:"6–18 months",
+     steps:[
+       {level:"Level 1",name:"Planche Lean",cue:"Push-up position, hands at hips level. Lean forward until shoulders are past wrists. Hold 5×10 sec. This is the foundation — don't skip.",unlock:"15 sec lean with straight body"},
+       {level:"Level 2",name:"Tuck Planche",cue:"From planche lean, lift knees to chest while staying leaned. Back stays rounded. 5×5 sec.",unlock:"10 sec tuck hold"},
+       {level:"Level 3",name:"Advanced Tuck",cue:"Same as tuck but back flattens out — hips rise slightly. Much harder. 5×5 sec.",unlock:"10 sec with flat back"},
+       {level:"Level 4",name:"Straddle Planche",cue:"Legs extended wide to sides. Requires massive shoulder & core strength. 5×3–5 sec.",unlock:"5 sec hold — most people live here"},
+       {level:"Level 5",name:"Full Planche",cue:"Legs together, body parallel to floor. Elite level. Train toward it, celebrate every step.",unlock:"The goal"}
+     ]}
+  ];
+  var activeSkill=0;
+  function renderSkill(){
+    var s=skills[activeSkill];
+    var html='<div class="skill-timeline"><span style="color:var(--muted)">Expected timeline</span><span style="color:'+s.color+';font-family:\'Orbitron\';font-size:12px;font-weight:700">'+s.timeline+'</span></div>';
+    s.steps.forEach(function(st,si){
+      var op=(0.3+si*0.175).toFixed(2);
+      html+='<div class="step-card"><div class="step-bar" style="background:'+s.color+';opacity:'+op+'"></div>';
+      html+='<div style="padding-left:12px"><div class="step-level" style="color:'+s.color+'">'+st.level+'</div>';
+      html+='<div class="step-name">'+st.name+'</div><div class="step-cue">'+st.cue+'</div>';
+      html+='<div class="step-unlock"><span style="color:'+s.color+';font-weight:700">Unlock when: </span>'+st.unlock+'</div></div></div>';
+    });
+    if(activeSkill===1){
+      html+='<div class="honest-note"><b>Honest note:</b> The planche is one of the hardest bodyweight skills in existence. Most people spend 6+ months in tuck planche alone. Track progress in seconds held, not by level. Every second is a win.</div>';
+    }
+    document.getElementById('skill-detail').innerHTML=html;
+  }
+  document.querySelectorAll('.skill-tab').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      activeSkill=parseInt(tab.dataset.skill);
+      document.querySelectorAll('.skill-tab').forEach(function(t){t.classList.remove('active');});
+      tab.classList.add('active');
+      renderSkill();
+    });
+  });
+  renderSkill();
+
+  /* gold / finance */
+  var defM={income:4266,housing:1200,loans:452,insurance:121,phone:80,utilities:166,groceries:295,transport:200,savings:200,joy:300};
+  var M=Object.assign({},defM,load('money',{}));
+  var fmt=function(n){return '$'+Math.round(n).toLocaleString('en-US');};
+  var bills=function(){return M.loans+M.insurance+M.phone+M.utilities;};
+  var flex=function(){return M.income-M.housing-bills()-M.groceries-M.transport-M.savings-M.joy;};
+  var daysLeft=function(){var e=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();return Math.max(1,e-now.getDate()+1);};
+  function renderGold(){
+    var per=flex()/daysLeft(),el=document.getElementById('gold'),ctx=document.getElementById('gold-ctx');
+    el.textContent=fmt(per);el.classList.toggle('neg',per<0);
+    ctx.innerHTML=per>=0
+      ?'Gold free to spend across the <b>'+daysLeft()+' days</b> left this cycle — bills, savings and fun fund sealed away. '+(isFri?'Salsa tonight is funded. ':'')+'Spend without guilt.'
+      :'This cycle runs short by <b>'+fmt(-flex())+'</b> — a gap to clear, not a defeat. Open the ledger and seal a drain below.';
+  }
+  var flowSpec=[['income','Gold in','Regeneron','in'],['housing','Shelter','rent / mortgage'],['_bills','Life bills','loans · insurance · phone · utilities'],['groceries','Provisions',''],['transport','Travel','gas / transit'],['savings','Sealed for future-you',''],['joy','Fun fund','salsa · dates · travel']];
+  function renderFlow(){
+    var el=document.getElementById('flow');el.innerHTML='';
+    flowSpec.forEach(function(f){var k=f[0],v=(k==='_bills')?bills():M[k];
+      var row=document.createElement('div');row.className='frow'+(f[3]?' '+f[3]:'');
+      row.innerHTML='<div class="nm">'+f[1]+(f[2]?'<small>'+f[2]+'</small>':'')+'</div><div class="v num">'+(k==='income'?'':'\u2013 ')+fmt(v)+'</div>';
+      el.appendChild(row);});
+    var t=document.createElement('div');t.className='frow tot';
+    t.innerHTML='<div class="nm">Available gold this cycle</div><div class="v num" style="color:'+(flex()<0?'var(--red)':'var(--gold)')+'">'+fmt(flex())+'</div>';
+    el.appendChild(t);
+  }
+  var fields=[['income','Gold in / mo'],['housing','Shelter'],['loans','Student loans'],['insurance','Car insurance'],['phone','Phone'],['utilities','Utilities'],['groceries','Provisions'],['transport','Travel'],['savings','Sealed savings'],['joy','Fun fund']];
+  function renderInputs(){
+    var el=document.getElementById('inputs');el.innerHTML='';
+    fields.forEach(function(f){var d=document.createElement('div');d.className='field';
+      d.innerHTML='<label>'+f[1]+'</label><div class="inp"><span>$</span><input type="number" inputmode="numeric" data-k="'+f[0]+'" value="'+M[f[0]]+'"></div>';
+      el.appendChild(d);});
+    Array.prototype.forEach.call(el.querySelectorAll('input'),function(i){i.addEventListener('input',function(e){
+      M[e.target.dataset.k]=parseFloat(e.target.value)||0;save('money',M);renderFlow();renderGold();});});
+  }
+  var subs=[["Apple subscriptions","iCloud + App Store",60.50,0],["PlayStation","35 micro-charges last cycle",55.14,0],["Netflix","",19.61,0],["Amazon Prime","",12.51,0],["Spotify","",12.32,0],["Audible","",11.21,0],["Canva","",6.50,0],["ChatGPT","",5.40,0],["Booksy","bookings",54.39,1],["Pixieset","galleries",34.65,1],["Adobe","editing",13.49,1]];
+  function renderSubs(){
+    var el=document.getElementById('subs');el.innerHTML='';var st=load('subsOn',{});
+    subs.forEach(function(s,i){var on=(i in st)?st[i]:!!s[3];
+      var row=document.createElement('div');row.className='sub';
+      row.innerHTML='<label class="tg"><input type="checkbox" data-i="'+i+'" '+(on?'checked':'')+'><span class="slot"></span><span class="knob"></span></label><div class="meta"><div class="n">'+s[0]+(s[3]?'<span class="biz">QUEST ITEM?</span>':'')+'</div>'+(s[1]?'<div class="d">'+s[1]+'</div>':'')+'</div><div class="pr num">$'+s[2].toFixed(2)+'/mo</div>';
+      el.appendChild(row);var cb=row.querySelector('input');
+      function sync(){row.classList.toggle('off',!cb.checked);st[i]=cb.checked;save('subsOn',st);tally();}
+      cb.addEventListener('change',sync);row.classList.toggle('off',!cb.checked);});
+    tally();
+  }
+  function tally(){var s=0;Array.prototype.forEach.call(document.querySelectorAll('#subs input'),function(cb){if(!cb.checked)s+=subs[cb.dataset.i][2];});
+    document.getElementById('saved').textContent='$'+s.toFixed(2);
+    document.getElementById('gold-reclaimed').textContent='$'+Math.round(s);}
+  document.getElementById('ledger-toggle').addEventListener('click',function(){
+    var w=document.getElementById('ledger-wrap'),open=w.style.display!=='none';
+    w.style.display=open?'none':'block';
+    this.innerHTML=(open?'\u25BE OPEN':'\u25B4 CLOSE')+' TREASURY LEDGER';
+  });
+
+  document.getElementById('foot').innerHTML='THE SYSTEM refreshes weather &amp; quests on its own. Finance reflects your last Rocket Money import \u2014 estimates to think with, not financial advice. Add to phone: Safari \u2192 Share \u2192 Add to Home Screen.';
+
+  updateStatus();renderGold();renderFlow();renderInputs();renderSubs();
+})();
+</script>
